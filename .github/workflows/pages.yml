@@ -53,10 +53,16 @@ jobs:
           mkdir -p public/catalogo2
           cp catalogos/catalogo-ejemplo-source/index.html public/catalogo2/index.html
           cp index.html public/index.html
-      - name: Publish static site to gh-pages branch
-        uses: peaceiris/actions-gh-pages@v4
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_branch: gh-pages
-          publish_dir: ./public
-          force_orphan: true
+      - name: Publish files for either GitHub Pages folder setting
+        shell: bash
+        run: |
+          mkdir -p docs computech catalogo2
+          cp -a public/. docs/
+          cp -a public/computech/. computech/
+          cp -a public/catalogo2/. catalogo2/
+          touch .nojekyll docs/.nojekyll
+          git add docs/ computech/ catalogo2/ .nojekyll
+          if ! git diff --cached --quiet; then
+            git commit -m "Publish catalog site files for GitHub Pages"
+            git push origin HEAD:main
+          fi
