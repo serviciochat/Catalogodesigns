@@ -46,9 +46,9 @@ function render(){
  es.classList.toggle('active',language==='es');en.classList.toggle('active',language==='en');
  frame.title=language==='es'?'Diseño '+selected:'Design '+selected;
 }
-function choose(n){selected=n;frame.src=n===1?'./computech/index.html':'./catalogo2/index.html';render()}
+function sendLanguage(){if(frame.contentWindow)frame.contentWindow.postMessage({type:'catalog-language',language},'*')}\nframe.addEventListener('load',sendLanguage);\nfunction choose(n){selected=n;frame.src=n===1?'./computech/index.html':'./catalogo2/index.html';render()}
 d1.addEventListener('click',()=>choose(1));d2.addEventListener('click',()=>choose(2));
-es.addEventListener('click',()=>{language='es';render()});en.addEventListener('click',()=>{language='en';render()});
+es.addEventListener('click',()=>{language='es';render();sendLanguage()});en.addEventListener('click',()=>{language='en';render();sendLanguage()});
 </script>
 </body>
 </html>
