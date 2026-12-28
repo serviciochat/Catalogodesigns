@@ -30,35 +30,38 @@ iframe{display:block;width:100%;height:100%;border:0;background:white}
  <nav aria-label="Diseños">
   <button class="tab active" id="design1" type="button">Diseño 1</button>
   <button class="tab" id="design2" type="button">Diseño 2</button>
+  <button class="tab" id="design3" type="button">Diseño 3</button>
  </nav>
 </header>
 <main><iframe id="catalog" title="Diseño 1" src="./computech/index.html"></iframe></main>
 <script>
 const frame=document.getElementById('catalog');
-const d1=document.getElementById('design1'),d2=document.getElementById('design2');
+const d1=document.getElementById('design1'),d2=document.getElementById('design2'),d3=document.getElementById('design3');
 const es=document.getElementById('es'),en=document.getElementById('en');
 let language='es',selected=1;
 function render(){
- d1.classList.toggle('active',selected===1);d2.classList.toggle('active',selected===2);
+ d1.classList.toggle('active',selected===1);d2.classList.toggle('active',selected===2);d3.classList.toggle('active',selected===3);
  d1.textContent=language==='es'?'Diseño 1':'Design 1';
  d2.textContent=language==='es'?'Diseño 2':'Design 2';
+ d3.textContent=language==='es'?'Diseño 3':'Design 3';
  document.getElementById('brand').innerHTML=language==='es'?'CATÁLOGO <span>DE DISEÑOS</span>':'DESIGN <span>CATALOG</span>';
  es.classList.toggle('active',language==='es');en.classList.toggle('active',language==='en');
  frame.title=language==='es'?'Diseño '+selected:'Design '+selected;
 }
 function sendLanguage(){
- if(selected===1 && frame.contentWindow){
+ if((selected===1||selected===3) && frame.contentWindow){
   frame.contentWindow.postMessage({type:'catalog-language',language},'*');
  }
 }
 frame.addEventListener('load',sendLanguage);
 function choose(n){
  selected=n;
- frame.src=n===1?'./computech/index.html':'./catalogo2/index.html';
+ frame.src=n===1?'./computech/index.html':n===2?'./catalogo2/index.html':'./catalogo3/index.html';
  render();
 }
 d1.addEventListener('click',()=>choose(1));
 d2.addEventListener('click',()=>choose(2));
+d3.addEventListener('click',()=>choose(3));
 es.addEventListener('click',()=>{language='es';render();sendLanguage()});
 en.addEventListener('click',()=>{language='en';render();sendLanguage()});
 </script>
