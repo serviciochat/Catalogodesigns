@@ -48,6 +48,8 @@ jobs:
           npx vite build --base=/Catalogodesigns/computech/ --outDir ../../public/computech
           mkdir -p ../../public/computech/src
           cp -a src/assets ../../public/computech/src/assets
+          cp ../../catalog-language.js ../../public/computech/catalog-language.js
+          sed -i 's#</body>#<script src="./catalog-language.js"></script></body>#' ../../public/computech/index.html
       - name: Prepare the second catalog and panel
         run: |
           mkdir -p public/catalogo2
