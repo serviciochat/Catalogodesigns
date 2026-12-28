@@ -52,16 +52,18 @@ jobs:
           sed -i 's#</body>#<script src="./catalog-language.js"></script></body>#' ../../public/computech/index.html
       - name: Prepare the second catalog and panel
         run: |
-          mkdir -p public/catalogo2
+          mkdir -p public/catalogo2 public/catalogo3
           cp catalogos/catalogo-ejemplo-source/index.html public/catalogo2/index.html
+          cp catalogo3/index.html public/catalogo3/index.html
           cp index.html public/index.html
       - name: Publish files for either GitHub Pages folder setting
         shell: bash
         run: |
-          mkdir -p docs computech catalogo2
+          mkdir -p docs computech catalogo2 catalogo3
           cp -a public/. docs/
           cp -a public/computech/. computech/
           cp -a public/catalogo2/. catalogo2/
+          cp -a public/catalogo3/. catalogo3/
           touch .nojekyll docs/.nojekyll
           git add docs/ computech/ catalogo2/ .nojekyll
           if ! git diff --cached --quiet; then
