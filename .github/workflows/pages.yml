@@ -1,0 +1,73 @@
+name: Build and deploy catalog designs
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Preserve the two original catalogs inside this repository
+        shell: bash
+        run: |
+          mkdir -p catalogos/computech-source catalogos/catalogo-ejemplo-source
+          if [ ! -f catalogos/computech-source/package.json ]; then
+            git clone --depth 1 https://github.com/serviciochat/computech.git /tmp/computech
+            cp -a /tmp/computech/. catalogos/computech-source/
+            rm -rf catalogos/computech-source/.git
+          fi
+          if [ ! -f catalogos/catalogo-ejemplo-source/index.html ]; then
+            git clone --depth 1 https://github.com/serviciochat/Catalogoejemplo.git /tmp/catalogoejemplo
+            cp -a /tmp/catalogoejemplo/. catalogos/catalogo-ejemplo-source/
+            rm -rf catalogos/catalogo-ejemplo-source/.git
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add catalogos/
+          if ! git diff --cached --quiet; then
+            git commit -m "Store independent copies of the two catalogs"
+            git push origin HEAD:main
+          fi
+      - name: Install Computech dependencies
+        working-directory: catalogos/computech-source
+        run: npm install
+      - name: Build Computech for the combined catalog site
+        working-directory: catalogos/computech-source
+        run: |
+          npx vite build --base=/Catalogodesigns/computech/ --outDir ../../public/computech
+          mkdir -p ../../public/computech/src
+          cp -a src/assets ../../public/computech/src/assets
+      - name: Prepare the second catalog and panel
+        run: |
+          mkdir -p public/catalogo2
+          cp catalogos/catalogo-ejemplo-source/index.html public/catalogo2/index.html
+          cp index.html public/index.html
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
