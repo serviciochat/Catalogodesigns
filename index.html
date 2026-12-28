@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10151d">
+<title>Catálogo de Diseños</title>
+<style>
+:root{color-scheme:dark;--bg:#10151d;--panel:#18212d;--line:#ffffff20;--gold:#d9bb82;--text:#f4f1ea;--muted:#aeb8c5}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:Inter,Arial,sans-serif}
+header{padding:18px clamp(16px,4vw,48px) 0;background:linear-gradient(135deg,#202d3b,#111720);border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;max-width:1500px;margin:auto}
+.brand{font-size:clamp(18px,2vw,25px);font-weight:750;letter-spacing:.04em}.brand span{color:var(--gold)}
+.lang{display:flex;gap:6px}.lang button,.tab{border:1px solid var(--line);background:transparent;color:var(--text);padding:10px 15px;cursor:pointer;font:inherit}
+.lang button.active{background:var(--gold);color:#17202a;border-color:var(--gold);font-weight:700}
+nav{display:flex;gap:8px;max-width:1500px;margin:18px auto 0}
+.tab{border-radius:9px 9px 0 0;padding:13px 22px;color:var(--muted);font-weight:650}
+.tab.active{background:var(--gold);color:#17202a;border-color:var(--gold)}
+main{height:calc(100dvh - 139px);min-height:420px;padding:0}
+iframe{display:block;width:100%;height:100%;border:0;background:white}
+@media(max-width:560px){header{padding-top:14px}.top{align-items:flex-start}.brand{max-width:190px;line-height:1.25}.lang button{padding:8px 10px}nav{margin-top:14px}.tab{flex:1;padding:12px 8px;font-size:13px}main{height:calc(100dvh - 133px)}}
+</style>
+</head>
+<body>
+<header>
+ <div class="top">
+  <div class="brand" id="brand">CATÁLOGO <span>DE DISEÑOS</span></div>
+  <div class="lang" aria-label="Language"><button class="active" id="es" type="button">ES</button><button id="en" type="button">EN</button></div>
+ </div>
+ <nav aria-label="Diseños">
+  <button class="tab active" id="design1" type="button">Diseño 1</button>
+  <button class="tab" id="design2" type="button">Diseño 2</button>
+ </nav>
+</header>
+<main><iframe id="catalog" title="Diseño 1" src="./computech/index.html"></iframe></main>
+<script>
+const frame=document.getElementById('catalog');
+const d1=document.getElementById('design1'),d2=document.getElementById('design2');
+const es=document.getElementById('es'),en=document.getElementById('en');
+let language='es',selected=1;
+function render(){
+ d1.classList.toggle('active',selected===1);d2.classList.toggle('active',selected===2);
+ d1.textContent=language==='es'?'Diseño 1':'Design 1';
+ d2.textContent=language==='es'?'Diseño 2':'Design 2';
+ document.getElementById('brand').innerHTML=language==='es'?'CATÁLOGO <span>DE DISEÑOS</span>':'DESIGN <span>CATALOG</span>';
+ es.classList.toggle('active',language==='es');en.classList.toggle('active',language==='en');
+ frame.title=language==='es'?'Diseño '+selected:'Design '+selected;
+}
+function choose(n){selected=n;frame.src=n===1?'./computech/index.html':'./catalogo2/index.html';render()}
+d1.addEventListener('click',()=>choose(1));d2.addEventListener('click',()=>choose(2));
+es.addEventListener('click',()=>{language='es';render()});en.addEventListener('click',()=>{language='en';render()});
+</script>
+</body>
+</html>
