@@ -1,4 +1,4 @@
-name: Build and deploy catalog designs
+name: Publish catalogue designs
 on:
   push:
     branches: [main]
@@ -9,64 +9,29 @@ concurrency:
   group: pages
   cancel-in-progress: true
 jobs:
-  build:
+  publish:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Set up Node
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - name: Preserve the two original catalogs inside this repository
+      - name: Prepare the existing designs and new Design 3 without rebuilding Designs 1 or 2
         shell: bash
         run: |
-          mkdir -p catalogos/computech-source catalogos/catalogo-ejemplo-source
-          if [ ! -f catalogos/computech-source/package.json ]; then
-            git clone --depth 1 https://github.com/serviciochat/computech.git /tmp/computech
-            cp -a /tmp/computech/. catalogos/computech-source/
-            rm -rf catalogos/computech-source/.git
-          fi
-          if [ ! -f catalogos/catalogo-ejemplo-source/index.html ]; then
-            git clone --depth 1 https://github.com/serviciochat/Catalogoejemplo.git /tmp/catalogoejemplo
-            cp -a /tmp/catalogoejemplo/. catalogos/catalogo-ejemplo-source/
-            rm -rf catalogos/catalogo-ejemplo-source/.git
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add catalogos/
-          if ! git diff --cached --quiet; then
-            git commit -m "Store independent copies of the two catalogs"
-            git push origin HEAD:main
-          fi
-      - name: Install Computech dependencies
-        working-directory: catalogos/computech-source
-        run: npm install
-      - name: Build Computech for the combined catalog site
-        working-directory: catalogos/computech-source
-        run: |
-          npx vite build --base=/Catalogodesigns/computech/ --outDir ../../public/computech
-          mkdir -p ../../public/computech/src
-          cp -a src/assets ../../public/computech/src/assets
-          cp ../../catalog-language.js ../../public/computech/catalog-language.js
-          sed -i 's#</body>#<script src="./catalog-language.js"></script></body>#' ../../public/computech/index.html
-      - name: Prepare the second catalog and panel
-        run: |
-          mkdir -p public/catalogo2 public/catalogo3
-          cp catalogos/catalogo-ejemplo-source/index.html public/catalogo2/index.html
+          mkdir -p public/computech public/catalogo2 public/catalogo3
+          cp -a computech/. public/computech/
+          cp catalogo2/index.html public/catalogo2/index.html
           cp catalogo3/index.html public/catalogo3/index.html
           cp index.html public/index.html
-      - name: Publish files for either GitHub Pages folder setting
+      - name: Publish the complete site to docs
         shell: bash
         run: |
-          mkdir -p docs computech catalogo2 catalogo3
+          mkdir -p docs
           cp -a public/. docs/
-          cp -a public/computech/. computech/
-          cp -a public/catalogo2/. catalogo2/
-          cp -a public/catalogo3/. catalogo3/
           touch .nojekyll docs/.nojekyll
-          git add docs/ computech/ catalogo2/ .nojekyll
+          git add docs/ .nojekyll
           if ! git diff --cached --quiet; then
-            git commit -m "Publish catalog site files for GitHub Pages"
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Publish catalogue design 3"
             git push origin HEAD:main
           fi
